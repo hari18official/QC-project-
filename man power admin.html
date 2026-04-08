@@ -1,0 +1,1222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>Admin Dashboard UI - Themed</title>
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com/"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- GSAP CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+  <style>
+    body { font-size: 12px; font-family: 'Inter', sans-serif; overflow-x: hidden; } 
+
+    .color-primary { color: #facc15; }
+    .color-secondary { color: #f97316; }
+    .bg-primary { background-color: #facc15; }
+    .bg-secondary { background-color: #f97316; }
+
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    
+    .shadow-lg { box-shadow: 0 10px 30px rgba(0,0,0,0.08), 0 4px 6px rgba(0,0,0,0.05); }
+
+    .avatar {
+      width:36px;height:36px;border-radius:9999px;
+      background:conic-gradient(from 120deg,#facc15,#f97316,#ef4444,#38bdf8,#facc15);
+      display:inline-flex;align-items:center;justify-content:center;
+      font-weight:700;color:#0f172a;
+      position:relative;
+      overflow:hidden;
+      font-size: 0.85rem;
+    }
+    .avatar::before{
+      content:"";position:absolute;inset:2px;border-radius:9999px;
+      background:#0f172a; 
+    }
+    .avatar span{
+      position:relative;z-index:1;
+    }
+    .toast {
+      position: fixed; right: 1rem; bottom: 1rem; z-index:120;
+      background: rgba(15,23,42,0.9); color: #fff;
+      padding: 10px 16px; border-radius: 0.5rem; font-size: 0.9rem;
+      box-shadow:0 10px 30px rgba(0,0,0,0.35);
+    }
+    .toast.info { background: rgba(37,99,235,0.95); }
+    .toast.success { background: rgba(16,185,129,0.95); }
+    .toast.warn { background: rgba(249,115,22,0.95); } 
+
+    #search-results { position:absolute; z-index:100; width: 100%; top: 100%; margin-top: 4px; border-radius: 0.75rem; }
+
+    .top-toggle-btn {
+      padding: 0.35rem 1.25rem;
+      border-radius: 9999px; /* Oval Design */
+      font-size:0.85rem;
+      cursor:pointer;
+      border: 1px solid #e5e7eb;
+      background:white;
+      color:#4b5563;
+      white-space:nowrap;
+      font-weight: 700; 
+      transition: all 200ms ease;
+    }
+    @media (min-width:768px){
+      .top-toggle-btn { font-size:0.9rem; padding:0.5rem 1.5rem; }
+    }
+    .top-toggle-btn-active{
+      background:#000;
+      color:#facc15; 
+      border-color: #000;
+      box-shadow:0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .time-toggle-btn {
+        padding: 0.3rem 0.6rem;
+        border-radius: 0.5rem;
+        font-size: 0.75rem;
+        font-weight: 700;
+        cursor: pointer;
+        background: #f3f4f6;
+        color: #4b5563;
+        transition: all 200ms ease;
+    }
+    .time-toggle-btn-active {
+        background: #facc15;
+        color: #1f2937;
+    }
+
+    .row-clickable{
+      cursor:pointer;
+      transition: background 140ms ease;
+    }
+    .row-clickable:hover{
+      background:#fffbeb;
+    }
+
+    body[data-theme="light"]{
+      background:#f2f2f2;
+      color:#0f172a;
+    }
+    body[data-theme="dark"]{
+      background:#020617;
+      color:#e5e7eb;
+    }
+    
+    body[data-theme="dark"] #auth-screen { background: inherit !important; }
+    body[data-theme="dark"] #app { background: inherit !important; }
+
+    body[data-theme="dark"] .bg-white{background:#111827!important;border-color:#374151!important;}
+    body[data-theme="dark"] .bg-gray-50, body[data-theme="dark"] .bg-gray-100{background:#1f2937!important;}
+    body[data-theme="dark"] .text-black, 
+    body[data-theme="dark"] .text-gray-800, 
+    body[data-theme="dark"] .text-gray-900 {color:#f9fafb!important;}
+    body[data-theme="dark"] .text-gray-500, 
+    body[data-theme="dark"] .text-gray-600, 
+    body[data-theme="dark"] .text-gray-700{color:#9ca3af!important;}
+    body[data-theme="dark"] .border{border-color:#374151!important;}
+    body[data-theme="dark"] input,
+    body[data-theme="dark"] textarea,
+    body[data-theme="dark"] select{
+      background:#1f2937;
+      color:#e5e7eb;
+    }
+    body[data-theme="dark"] .bg-yellow-50{background:#374151!important;color:#facc15!important;}
+    body[data-theme="dark"] .bg-yellow-100{background:#facc15!important;color:#1f2937!important;}
+    body[data-theme="dark"] .row-clickable:hover{background:#1f2937!important;}
+    body[data-theme="dark"] .time-toggle-btn { background: #374151; color: #9ca3af; }
+    body[data-theme="dark"] .time-toggle-btn-active { background: #facc15; color: #1f2937; }
+    body[data-theme="dark"] .top-toggle-btn { background: #111827; border-color: #374151; color: #9ca3af; }
+    body[data-theme="dark"] .top-toggle-btn-active { background: #facc15; color: #000; border-color: #facc15; }
+
+    .card-hover{
+      transition:transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+    }
+    .dashboard-card-hover:hover{
+      transform:translateY(-2px);
+      box-shadow:0 18px 40px rgba(0,0,0,0.15);
+      border-color:rgba(250,204,21,0.9);
+      border-width: 1px;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 1.5rem;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .detail-modal {
+      width: 100%;
+      max-width: 800px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+      overflow: hidden;
+    }
+    .detail-modal .header {
+      display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid #eee;
+    }
+    .detail-modal .body {
+      display:flex;gap:20px;padding:20px 24px;
+      align-items:flex-start;
+    }
+    .detail-modal .media {
+      min-width: 280px; max-width: 320px;
+    }
+    .detail-modal .media img {
+      width:100%; height:200px; object-fit:cover; border-radius:8px;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.12);
+    }
+    .detail-modal .media .icon-placeholder {
+        width: 100%; height: 200px; display: flex; align-items: center; justify-content: center;
+        background: #f3f4f6; border-radius: 8px; font-size: 3rem; color: #d1d5db;
+    }
+    .detail-modal .info { flex:1; padding-top:2px; }
+    .detail-modal .info .row { margin-bottom:10px; font-size:0.95rem; color:#111827; }
+    .detail-modal .info .label { color:#6b7280; font-weight:600; margin-right:8px; }
+    .detail-modal .footer { padding:12px 20px; border-top:1px solid #f3f4f6; display:flex; justify-content:flex-end; gap:8px; }
+    .modal-close-btn { background:transparent; border:none; font-size:24px; cursor:pointer; color:#6b7280; }
+
+    @media (max-width:880px){
+      .detail-modal .body { flex-direction:column; }
+      .detail-modal .media img, .detail-modal .media .icon-placeholder { height:180px; }
+    }
+
+    .badge {
+      display:inline-block;
+      padding:3px 8px;
+      border-radius:999px;
+      font-size:0.75rem;
+      background:#f3f4f6;
+      color:#374151;
+    }
+
+    .sidebar-fixed-scroll {
+        height: 100vh;
+        position: fixed; 
+        overflow-y: auto; 
+        scrollbar-width: thin;
+        scrollbar-color: #facc15 #000000;
+        font-weight: 700; 
+    }
+    .sidebar-fixed-scroll button, .sidebar-fixed-scroll span {
+        font-weight: 700;
+    }
+    .sidebar-fixed-scroll::-webkit-scrollbar {
+        width: 6px;
+    }
+    .sidebar-fixed-scroll::-webkit-scrollbar-thumb {
+        background-color: #facc15;
+        border-radius: 3px;
+    }
+    .sidebar-fixed-scroll::-webkit-scrollbar-track {
+        background-color: #000000;
+    }
+
+    .flip-container {
+        perspective: 1000px;
+        height: 350px;
+        cursor: pointer;
+    }
+    .flipper {
+        position: relative;
+        transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        transform-style: preserve-3d;
+        height: 100%;
+    }
+    .flip-container.flipped .flipper {
+        transform: rotateY(180deg);
+    }
+    .front, .back {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        backface-visibility: hidden;
+        border-radius: 0.75rem; 
+        overflow: hidden;
+        padding: 1.25rem; 
+        border: 1px solid #e5e7eb; 
+        background: white;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08), 0 4px 6px rgba(0,0,0,0.05);
+        display: flex;
+        flex-direction: column;
+    }
+    .back {
+        transform: rotateY(180deg);
+    }
+
+    #search-results .result-item {
+      padding: 10px 12px;
+      border-bottom: 1px solid #f3f4f6;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    #search-results .result-item:hover { background: #fffbeb; }
+    .search-type-badge {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #000;
+      color: #facc15;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    #requestbox-list {
+      max-height: 400px;
+      overflow-y: auto;
+      z-index: 1000;
+    }
+    .request-item {
+      padding: 10px;
+      border-radius: 8px;
+      transition: background 0.2s;
+    }
+    .request-item:hover {
+      background: #f9fafb;
+    }
+  </style>
+</head>
+<body class="min-h-screen text-sm" data-theme="light"> 
+
+<div id="toast-container" aria-live="polite"></div>
+
+<!-- AUTH SCREEN -->
+<div id="auth-screen" class="min-h-screen flex items-center justify-center p-6 relative">
+  <button id="login-theme-toggle" class="absolute top-6 right-6 p-2 rounded-full bg-white shadow-lg border text-lg" title="Toggle theme">
+    🌙
+  </button>
+
+  <div id="login-box" class="w-full max-w-[400px] aspect-square flex flex-col justify-center bg-white rounded-xl shadow-lg p-8">
+    <h1 class="text-2xl font-bold text-black mb-1">Manpower Admin login</h1>
+    <p class="text-sm text-gray-600">Login with Admin ID and Password. Demo OTP.</p>
+
+    <form class="mt-5 space-y-4" onsubmit="return false;">
+      <div>
+        <label class="text-xs font-semibold block mb-1">Admin ID</label>
+        <input id="login-adminId" class="w-full px-3 py-2 border rounded-lg text-sm focus:border-yellow-400 outline-none" placeholder="admin" />
+      </div>
+      <div>
+        <label class="text-xs font-semibold block mb-1">Password</label>
+        <div class="relative">
+          <input id="login-password" type="password" class="w-full px-3 py-2 border rounded-lg pr-12 text-sm focus:border-yellow-400 outline-none" placeholder="••••••••" />
+          <button type="button" id="login-password-toggle" class="absolute inset-y-0 right-0 px-3 text-xs font-medium text-gray-500">Show</button>
+        </div>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button id="login-btn" type="button" class="flex-1 py-2 rounded-lg bg-black text-yellow-400 font-bold text-sm hover:opacity-85 transition">Login</button>
+        <button id="open-signup" type="button" class="flex-1 py-2 rounded-lg border text-sm font-medium hover:bg-gray-50 transition">Create admin</button>
+      </div>
+    </form>
+
+    <div id="otp-panel" class="hidden mt-4 p-4 border rounded-xl bg-yellow-50">
+      <div class="text-sm font-bold mb-1 color-secondary">OTP (demo)</div>
+      <p class="text-xs text-gray-600 mb-2">Enter the 4-digit code shown in the toast/console.</p>
+      <div class="flex gap-2">
+        <input id="otp-input" class="flex-1 px-3 py-2 border rounded-lg text-sm tracking-widest text-center focus:border-yellow-400 outline-none" placeholder="1234" maxlength="4" />
+        <button id="otp-verify" type="button" class="px-4 py-2 bg-black rounded-lg text-yellow-400 font-bold text-xs hover:opacity-85 transition">Verify</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SIGNUP MODAL -->
+<div id="signup-modal" class="fixed inset-0 hidden flex items-center justify-center bg-black/50 z-[2000]">
+  <div class="w-full max-w-md bg-white rounded-xl p-6 shadow-2xl">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-xl font-bold text-black">Create Admin</h2>
+      <button id="signup-close" type="button" class="px-3 py-1 rounded border text-xs font-medium hover:bg-gray-50 transition">Close</button>
+    </div>
+
+    <form class="mt-4 space-y-3" onsubmit="return false;">
+      <div>
+        <label class="text-xs font-semibold block mb-1">Full Name</label>
+        <input id="signup-name" class="w-full px-3 py-2 border rounded-lg text-sm focus:border-yellow-400 outline-none" />
+      </div>
+      <div>
+        <label class="text-xs font-semibold block mb-1">Admin ID</label>
+        <input id="signup-adminid" class="w-full px-3 py-2 border rounded-lg text-sm focus:border-yellow-400 outline-none" />
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="text-xs font-semibold block mb-1">Email</label>
+          <input id="signup-email" class="w-full px-3 py-2 border rounded-lg text-sm focus:border-yellow-400 outline-none" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold block mb-1">Phone</label>
+          <input id="signup-phone" class="w-full px-3 py-2 border rounded-lg text-sm focus:border-yellow-400 outline-none" />
+        </div>
+      </div>
+      <div>
+        <label class="text-xs font-semibold block mb-1">Password</label>
+        <div class="relative">
+          <input id="signup-password" type="password" class="w-full px-3 py-2 border rounded-lg pr-12 text-sm focus:border-yellow-400 outline-none" />
+          <button type="button" id="signup-password-toggle" class="absolute inset-y-0 right-0 px-3 text-xs text-gray-500 font-bold">Show</button>
+        </div>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button id="signup-btn" type="button" class="flex-1 py-2 rounded-lg bg-yellow-400 text-black font-bold text-sm hover:opacity-85 transition">Create</button>
+        <button id="signup-cancel" type="button" class="flex-1 py-2 rounded-lg border font-medium text-sm hover:bg-gray-50 transition">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" class="hidden min-h-screen flex opacity-0">
+
+  <!-- SIDEBAR -->
+  <aside class="hidden md:flex flex-col w-64 bg-black text-white p-4 space-y-4 text-sm shadow-2xl sidebar-fixed-scroll">
+    <div class="pt-2 space-y-4">
+        <div class="text-xl font-bold text-yellow-400">Admin Hub</div>
+
+        <div id="sidebar-quick-tools" class="space-y-2">
+          <div class="text-xs uppercase tracking-wide text-yellow-400 mb-2 font-bold">Quick Tools</div>
+          <!-- Updated onclick to ensure it scrolls -->
+          <button class="w-full text-left px-3 py-2 rounded-lg bg-yellow-400/5 hover:bg-yellow-400/10 transition font-bold text-sm" onclick="scrollToAnalytics()">Analytics</button>
+          
+          <!-- Reports Dropdown -->
+          <div class="space-y-1">
+            <button id="btn-reports-toggle" class="w-full text-left px-3 py-2 rounded-lg bg-yellow-400/5 hover:bg-yellow-400/10 transition font-bold text-sm flex items-center justify-between">
+              <span>Reports</span>
+              <span id="icon-reports-toggle" class="text-[10px]">▼</span>
+            </button>
+            <div id="nav-reports-list" class="hidden flex-col gap-1 pl-4 border-l-2 border-yellow-400 ml-2">
+               <button class="w-full text-left px-3 py-1.5 rounded-lg text-yellow-400 hover:text-white hover:bg-white/10 transition text-sm font-bold" onclick="showReport('Worker Performance')">Worker Performance</button>
+               <button class="w-full text-left px-3 py-1.5 rounded-lg text-yellow-400 hover:text-white hover:bg-white/10 transition text-sm font-bold" onclick="showReport('Attendance Report')">Attendance Report</button>
+               <button class="w-full text-left px-3 py-1.5 rounded-lg text-yellow-400 hover:text-white hover:bg-white/10 transition text-sm font-bold" onclick="showReport('Earnings Report')">Earnings Report</button>
+            </div>
+          </div>
+
+          <!-- Leaderboard Dropdown -->
+          <div class="space-y-1">
+            <button id="btn-leaderboard-toggle" class="w-full text-left px-3 py-2 rounded-lg bg-yellow-400/5 hover:bg-yellow-400/10 transition font-bold text-sm flex items-center justify-between">
+              <span>Leaderboard</span>
+              <span id="icon-leaderboard-toggle" class="text-[10px]">▼</span>
+            </button>
+            <div id="nav-leaderboard-list" class="hidden flex-col gap-1 pl-4 border-l-2 border-yellow-400 ml-2">
+               <button class="w-full text-left px-3 py-1.5 rounded-lg text-yellow-400 hover:text-white hover:bg-white/10 transition text-sm font-bold" onclick="showLeaderboard('Worker of the Month')">Worker of the Month</button>
+               <button class="w-full text-left px-3 py-1.5 rounded-lg text-yellow-400 hover:text-white hover:bg-white/10 transition text-sm font-bold" onclick="showLeaderboard('Top Rated')">Top Rated</button>
+            </div>
+          </div>
+
+          <button class="w-full text-left px-3 py-2 rounded-lg bg-yellow-400/5 hover:bg-yellow-400/10 transition font-bold text-sm" onclick="navigate('settings')">System Settings</button>
+        </div>
+    </div>
+  </aside>
+
+  <main class="flex-1 p-6 max-w-[1200px] mx-auto w-full md:ml-64">
+    <!-- Topbar -->
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6 relative">
+      <h1 id="top-title" class="text-2xl font-bold text-black">Welcome, Admin</h1>
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="relative group">
+          <input id="global-search" type="search" placeholder="Search workers, clients..." class="px-3 py-2 border rounded-lg w-52 lg:w-64 max-w-full text-sm shadow-sm focus:border-yellow-400 outline-none" autocomplete="off" />
+          <div id="search-results" class="hidden bg-white rounded-xl shadow-2xl border border-gray-100 overflow-hidden"></div>
+        </div>
+
+        <div class="relative">
+          <button id="requestbox-toggle" class="flex items-center gap-2 px-3 py-2 rounded-lg border font-bold text-sm bg-white hover:bg-yellow-50 transition shadow-sm border-gray-200">
+            <span>Request Box</span>
+            <span id="requestbox-chevron" class="text-xs">▼</span>
+          </button>
+          <div id="requestbox-list-container" class="hidden absolute top-full mt-2 w-80 right-0 bg-white rounded-xl shadow-2xl border border-gray-200 p-3 z-[1000]">
+            <div class="flex items-center justify-between mb-2 border-b pb-2">
+              <span class="font-bold text-gray-800">Pending Requests</span>
+              <span class="text-[10px] bg-yellow-400 px-2 py-0.5 rounded-full font-bold" id="request-count">0</span>
+            </div>
+            <div id="requestbox-list" class="space-y-2 overflow-y-auto max-h-[300px]"></div>
+          </div>
+        </div>
+
+        <button id="theme-toggle" class="px-3 py-2 rounded-lg border font-bold text-sm bg-white hover:bg-yellow-50 transition shadow-sm border-gray-200" title="Toggle theme">
+          <span id="theme-icon">🌙</span>
+        </button>
+
+        <div class="text-sm font-bold text-gray-800 px-2" id="admin-id-display">ID: -</div>
+        <div class="ml-1">
+          <div id="admin-avatar" class="avatar cursor-pointer shadow-lg" title="Admin profile"><span>AD</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NAVIGATION TOGGLE (OVAL) -->
+    <div class="mb-8 flex flex-wrap items-center gap-2 p-1.5 bg-gray-200 dark:bg-gray-800 rounded-full border border-gray-300 dark:border-gray-700 w-fit">
+      <button onclick="navigate('dashboard')" class="top-toggle-btn top-toggle-btn-active" id="btn-nav-dashboard">Dashboard</button>
+      <button onclick="navigate('manpower')" class="top-toggle-btn" id="btn-nav-manpower">Manpower</button>
+      <button onclick="navigate('clients')" class="top-toggle-btn" id="btn-nav-clients">Clients</button>
+      <button onclick="navigate('jobs')" class="top-toggle-btn" id="btn-nav-jobs">Jobs</button>
+    </div>
+
+    <!-- VIEWS -->
+    <!-- DASHBOARD VIEW -->
+    <section id="view-dashboard" class="space-y-6">
+      <div>
+        <h3 class="text-lg font-bold text-gray-900 mb-3 pb-1">Manpower Overview</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4" id="stats-grid">
+          <!-- Total ManPower Card -->
+          <div class="bg-white rounded-xl shadow-lg p-4 dashboard-card-hover border border-gray-200 stat-card cursor-pointer" onclick="navigateWithFilter('manpower', '')">
+             <div class="text-xs text-gray-600 font-bold uppercase">Total ManPower</div>
+             <div class="text-3xl font-bold text-black mt-2" id="stat-manpower">0</div>
+          </div>
+          <!-- Online Workers Card -->
+          <div class="bg-white rounded-xl shadow-lg p-4 dashboard-card-hover border border-gray-200 stat-card cursor-pointer" onclick="navigateWithFilter('manpower', 'online')">
+             <div class="text-xs text-gray-600 font-bold uppercase">Online Workers</div>
+             <div class="text-3xl font-bold text-black mt-2" id="stat-online-workers">0</div>
+          </div>
+          <!-- Offline Workers Card -->
+          <div class="bg-white rounded-xl shadow-lg p-4 dashboard-card-hover border border-gray-200 stat-card cursor-pointer" onclick="navigateWithFilter('manpower', 'offline')">
+             <div class="text-xs text-gray-600 font-bold uppercase">Offline Workers</div>
+             <div class="text-3xl font-bold text-black mt-2" id="stat-offline-workers">0</div>
+          </div>
+          <!-- Active Jobs Card -->
+          <div class="bg-white rounded-xl shadow-lg p-4 dashboard-card-hover border border-gray-200 stat-card cursor-pointer" onclick="navigateWithFilter('jobs', 'Assigned')">
+             <div class="text-xs text-gray-600 font-bold uppercase">Active Jobs</div>
+             <div class="text-3xl font-bold text-black mt-2" id="stat-active-jobs">0</div>
+          </div>
+          <!-- Missed Jobs Card -->
+          <div class="bg-white rounded-xl shadow-lg p-4 dashboard-card-hover border border-gray-200 stat-card cursor-pointer" onclick="navigateWithFilter('jobs', 'Cancelled')">
+             <div class="text-xs text-gray-600 font-bold uppercase">Missed Jobs</div>
+             <div class="text-3xl font-bold text-black mt-2" id="stat-missed-jobs">0</div>
+          </div>
+          <!-- Completed Jobs Card -->
+          <div class="bg-white rounded-xl shadow-lg p-4 dashboard-card-hover border border-gray-200 stat-card cursor-pointer" onclick="navigateWithFilter('jobs', 'Completed')">
+             <div class="text-xs text-gray-600 font-bold uppercase">Completed Jobs</div>
+             <div class="text-3xl font-bold text-black mt-2" id="stat-manpower-completed-jobs">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl shadow-lg p-5 border border-gray-200 card-hover" id="activity-card">
+        <h3 class="font-bold text-lg text-gray-900 mb-3 border-b border-gray-100 pb-2">Recent Activity</h3>
+        <ul id="activity-feed" class="text-sm text-gray-900 space-y-3"></ul>
+      </div>
+      
+      <!-- ANALYTICS CONTAINER -->
+      <div id="dashboard-analytics-container" class="space-y-6 pt-6 mt-6 border-t border-gray-200">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <h2 class="text-xl font-bold pb-1 text-gray-900">Analytics & Performance</h2>
+              <div id="analytics-time-toggles" class="flex flex-wrap gap-2 text-sm">
+                  <button class="time-toggle-btn time-toggle-btn-active" data-time="today">Today</button>
+                  <button class="time-toggle-btn" data-time="week">Week</button>
+                  <button class="time-toggle-btn" data-time="month">Month</button>
+                  <button class="time-toggle-btn" data-time="year">Year</button>
+              </div>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div class="flip-container analytics-card">
+                  <div class="flipper" id="trend-flipper">
+                      <div class="front">
+                          <div class="flex items-center justify-between mb-2"><h3 class="font-bold text-gray-900 text-sm uppercase">Services Trend (Line)</h3></div>
+                          <div class="flex-1 flex items-center justify-center relative"><canvas id="chart-services-line"></canvas></div>
+                      </div>
+                      <div class="back">
+                          <div class="flex items-center justify-between mb-2"><h3 class="font-bold text-gray-900 text-sm uppercase">Services Volume (Bar)</h3></div>
+                          <div class="flex-1 flex items-center justify-center relative"><canvas id="chart-services-bar"></canvas></div>
+                      </div>
+                  </div>
+              </div>
+              <div class="bg-white rounded-xl shadow-lg p-5 border border-gray-200 card-hover h-[350px] analytics-card">
+                  <h3 class="font-bold text-gray-900 mb-4 border-b pb-2 text-sm uppercase">Service Categories</h3>
+                  <div class="h-[250px] flex items-center justify-center relative"><canvas id="chart-services-pie"></canvas></div>
+              </div>
+          </div>
+      </div>
+    </section>
+    
+    <!-- REPORTS VIEW -->
+    <section id="view-reports" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <h2 id="report-title" class="text-xl font-bold pb-1 text-gray-900">Report Details</h2>
+            <div id="report-time-toggles" class="flex flex-wrap gap-2 text-sm">
+                <button class="time-toggle-btn time-toggle-btn-active" data-time="today">Today</button>
+                <button class="time-toggle-btn" data-time="week">Week</button>
+                <button class="time-toggle-btn" data-time="month">Month</button>
+                <button class="time-toggle-btn" data-time="year">Year</button>
+            </div>
+        </div>
+        <div id="report-content-wrapper" class="bg-white rounded-xl shadow-lg p-5 border border-gray-200 space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="col-span-1 md:col-span-2 flip-container h-[350px]">
+                    <div class="flipper" id="report-flipper">
+                        <div class="front">
+                            <h3 class="font-bold text-gray-900 mb-3 border-b pb-2 text-sm uppercase">Performance Trend (Line)</h3>
+                            <div class="h-[250px] flex items-center justify-center relative"><canvas id="report-line-chart"></canvas></div>
+                        </div>
+                        <div class="back">
+                            <h3 class="font-bold text-gray-900 mb-3 border-b pb-2 text-sm uppercase">Performance Breakdown (Bar)</h3>
+                            <div class="h-[250px] flex items-center justify-center relative"><canvas id="report-bar-chart"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-span-1 bg-white rounded-xl shadow-lg p-5 border border-gray-200 card-hover h-[350px]">
+                    <h3 class="font-bold text-gray-900 mb-4 border-b pb-2 text-sm uppercase">Category Distribution</h3>
+                    <div class="h-[250px] flex items-center justify-center relative"><canvas id="report-pie-chart"></canvas></div>
+                </div>
+            </div>
+            <div id="report-data-table" class="mt-4"></div>
+        </div>
+    </section>
+
+    <!-- LEADERBOARD VIEW -->
+    <section id="view-leaderboard" class="hidden space-y-6">
+        <h2 id="leaderboard-title" class="text-xl font-bold mb-4 pb-1">🏆 Leaderboard</h2>
+        <div class="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
+            <div class="bg-black p-4 flex justify-between items-center">
+                <h4 class="text-yellow-400 font-bold uppercase tracking-wider text-xs" id="lb-type-label">Top Performers</h4>
+                <span class="text-xs text-gray-400 font-bold uppercase">Current Month</span>
+            </div>
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="text-left text-xs font-bold text-gray-500 uppercase tracking-wider border-b border-gray-200">
+                        <th class="p-3">Rank</th><th class="p-3">Worker Name</th><th class="p-3">Skill</th><th class="p-3 text-right">Performance</th>
+                    </tr>
+                </thead>
+                <tbody id="lb-body" class="divide-y divide-gray-100"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- MANPOWER VIEW -->
+    <section id="view-manpower" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xl font-bold text-gray-900">Manpower Management</h2>
+        <div class="flex gap-2">
+            <button onclick="triggerImport('workers')" class="px-3 py-2 rounded-lg border border-gray-300 bg-white text-black text-xs font-bold hover:bg-gray-50 transition shadow-sm">Import CSV</button>
+            <button onclick="exportCSV('workers')" class="px-3 py-2 rounded-lg bg-yellow-400 text-black text-xs font-bold hover:opacity-85 transition">Export CSV</button>
+            <input type="file" id="import-workers-file" class="hidden" accept=".csv" onchange="handleImport('workers', event)" />
+        </div>
+      </div>
+      <div class="mb-3 flex flex-wrap gap-2 text-xs">
+        <select id="filter-manpower-status" class="px-3 py-1 rounded-lg border font-bold focus:border-yellow-400 outline-none" onchange="renderManpower()">
+          <option value="">All Status</option><option value="online">Online</option><option value="offline">Offline</option>
+        </select>
+        <select id="filter-manpower-skill" class="px-3 py-1 rounded-lg border font-bold focus:border-yellow-400 outline-none" onchange="renderManpower()">
+          <option value="">All Skills</option><option>Carpenter</option><option>Plumber</option><option>Painter</option><option>Electrician</option>
+        </select>
+      </div>
+      <div class="bg-white rounded-xl shadow-lg p-4 border border-gray-200 overflow-x-auto">
+        <table class="w-full table-auto text-sm">
+          <thead>
+            <tr class="text-left text-xs font-bold text-gray-500 uppercase tracking-wider border-b border-gray-200">
+              <th class="pb-2">Name</th><th class="pb-2">Skill</th><th class="pb-2">Area</th><th class="pb-2">Status</th><th class="pb-2 text-center">Jobs</th><th class="pb-2 text-right">Rating</th>
+            </tr>
+          </thead>
+          <tbody id="workers-table-body" class="divide-y"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CLIENTS VIEW -->
+    <section id="view-clients" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xl font-bold text-gray-900">Client Management</h2>
+        <div class="flex gap-2">
+            <button onclick="triggerImport('clients')" class="px-3 py-2 rounded-lg border border-gray-300 bg-white text-black text-xs font-bold hover:bg-gray-50 transition shadow-sm">Import CSV</button>
+            <button onclick="exportCSV('clients')" class="px-3 py-2 rounded-lg bg-yellow-400 text-black text-xs font-bold hover:opacity-85 transition">Export CSV</button>
+            <input type="file" id="import-clients-file" class="hidden" accept=".csv" onchange="handleImport('clients', event)" />
+        </div>
+      </div>
+      <div class="bg-white rounded-xl shadow-lg p-4 border border-gray-200 overflow-x-auto">
+        <table class="w-full table-auto text-sm">
+          <thead>
+            <tr class="text-left text-xs font-bold text-gray-500 uppercase tracking-wider border-b border-gray-200">
+              <th class="pb-2">Name</th><th class="pb-2">Area</th><th class="pb-2">Email</th><th class="pb-2">Phone</th>
+            </tr>
+          </thead>
+          <tbody id="clients-services-body" class="divide-y"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- JOBS VIEW -->
+    <section id="view-jobs" class="hidden space-y-4">
+      <div class="bg-white rounded-xl shadow-lg p-4 border border-gray-200 overflow-x-auto">
+        <h2 class="text-xl font-bold mb-4 text-gray-900">Jobs / Assignments</h2>
+        <div class="mb-3">
+          <select id="filter-job-status" class="px-3 py-1 rounded-lg border text-xs font-bold" onchange="renderJobs()">
+            <option value="">All Jobs</option><option value="Requested">Requested</option><option value="Assigned">Assigned</option><option value="Completed">Completed</option><option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
+        <table class="w-full table-auto text-sm">
+          <thead>
+            <tr class="text-left text-xs font-bold text-gray-500 uppercase tracking-wider border-b border-gray-200">
+              <th class="pb-2">Job ID</th><th class="pb-2">Client</th><th class="pb-2">Service</th><th class="pb-2">Worker</th><th class="pb-2">Status</th><th class="pb-2">Date</th>
+            </tr>
+          </thead>
+          <tbody id="jobs-table-body" class="divide-y"></tbody>
+          </table>
+        </div>
+    </section>
+
+    <!-- SETTINGS VIEW -->
+    <section id="view-settings" class="hidden space-y-4">
+      <div class="bg-white rounded-xl shadow-lg p-6 border border-gray-200 card-hover space-y-4">
+        <h2 class="text-xl font-bold text-gray-900">System Settings</h2>
+        <div class="flex items-center justify-between border-b pb-3">
+          <div><div class="font-bold text-base text-gray-800">Commission Rate</div><div class="text-xs text-gray-600 font-bold">Percentage taken from jobs.</div></div>
+          <input type="number" class="w-20 px-3 py-1 border rounded-lg text-sm text-right font-bold focus:border-yellow-400 outline-none" value="15"/>
+        </div>
+        <div class="flex items-center justify-between border-b pb-3">
+          <div><div class="font-bold text-base text-gray-800">Dashboard Theme</div><div class="text-xs text-gray-600 font-bold">System appearance mode.</div></div>
+          <select id="settings-theme-chooser" class="px-3 py-2 border rounded-lg text-sm font-bold focus:border-yellow-400 outline-none">
+            <option value="light">Light</option><option value="dark">Dark</option>
+          </select>
+        </div>
+      </div>
+    </section>
+    
+    <!-- DETAIL MODAL -->
+    <div id="detail-modal-overlay" class="modal-overlay">
+      <div class="detail-modal">
+        <div class="header">
+          <h3 id="detail-modal-title" class="text-lg font-bold">Details</h3>
+          <button id="detail-modal-close" class="modal-close-btn">&times;</button>
+        </div>
+        <div class="body">
+          <div class="media" id="detail-modal-media-container">
+            <img id="detail-modal-image" src="" alt="item image" />
+          </div>
+          <div class="info">
+            <div class="row"><span class="label">ID:</span><span id="detail-modal-id">-</span></div>
+            <div class="row"><span class="label">Name:</span><strong id="detail-modal-title-val">-</strong></div>
+            <div id="detail-modal-extra" class="row text-sm text-gray-600 font-bold"></div>
+          </div>
+        </div>
+        <div class="footer"><button id="detail-modal-action-close" class="px-4 py-2 rounded-lg border font-bold text-sm">Close</button></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  let chartLine, chartBar, chartPie;
+  let reportLine, reportBar, reportPie;
+  let currentPeriod = 'today';
+  let currentReportType = 'Worker Performance';
+
+  const LS_KEYS = { 
+    ADMINS:'demo_admins_v1', 
+    WORKERS:'demo_workers_v5', 
+    CLIENTS:'demo_clients_v5', 
+    JOBS:'demo_jobs_v5', 
+    THEME:'admin_theme_pref_v1', 
+    REQUESTS:'demo_requests_v5' 
+  };
+  
+  function saveToLS(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+  function loadFromLS(k,f){try{const r=localStorage.getItem(k);return r?JSON.parse(r):f;}catch(e){return f;}}
+
+  let adminAccounts = loadFromLS(LS_KEYS.ADMINS,[{id:'admin-1',name:'Arjun Admin',adminId:'admin',password:'Admin@1234',role:'super-admin'}]);
+  
+  let mockWorkers = loadFromLS(LS_KEYS.WORKERS,[
+    { 
+      id:'W-1001', name:'Ravi Kumar', skill:'Carpenter', area:'Velachery', city:'Chennai', totalJobs:15, rating:4.2, status: 'online', 
+      image: 'https://images.unsplash.com/photo-1540569014015-19a7be504e3a?w=400&h=400&fit=crop',
+      bank: { name: 'State Bank of India', acc: 'xxxx xxxx 4521', ifsc: 'SBIN0001234' },
+      idProof: { type: 'Aadhar Card', number: 'xxxx-xxxx-9876' }
+    },
+    { 
+      id:'W-1002', name:'Asha Devi', skill:'Electrician', area:'Guindy', city:'Chennai', totalJobs:28, rating:4.8, status: 'offline', 
+      image: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400&h=400&fit=crop',
+      bank: { name: 'HDFC Bank', acc: 'xxxx xxxx 8892', ifsc: 'HDFC0000456' },
+      idProof: { type: 'Voter ID', number: 'TN/04/122/098765' }
+    },
+    { 
+      id:'W-1003', name:'Suresh Raina', skill:'Plumber', area:'Adyar', city:'Chennai', totalJobs:42, rating:4.5, status: 'online', 
+      image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&h=400&fit=crop',
+      bank: { name: 'ICICI Bank', acc: 'xxxx xxxx 1100', ifsc: 'ICIC0000123' },
+      idProof: { type: 'PAN Card', number: 'ABCDE1234F' }
+    },
+    { 
+      id:'W-1004', name:'Manoj Bajpayee', skill:'Painter', area:'T Nagar', city:'Chennai', totalJobs:8, rating:3.9, status: 'offline', 
+      image: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&h=400&fit=crop',
+      bank: { name: 'Axis Bank', acc: 'xxxx xxxx 7761', ifsc: 'UTIB0000789' },
+      idProof: { type: 'Aadhar Card', number: 'xxxx-xxxx-4432' }
+    },
+    { 
+      id:'W-1005', name:'Vikram Seth', skill:'Painter', area:'Anna Nagar', city:'Chennai', totalJobs:12, rating:4.1, status: 'online', 
+      image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=400&fit=crop',
+      bank: { name: 'Canara Bank', acc: 'xxxx xxxx 2231', ifsc: 'CNRB0000111' },
+      idProof: { type: 'Passport', number: 'Z9876543' }
+    },
+    { 
+      id:'W-1006', name:'Lakshmi Bai', skill:'Plumber', area:'T Nagar', city:'Chennai', totalJobs:22, rating:4.6, status: 'online', 
+      image: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&h=400&fit=crop',
+      bank: { name: 'Indian Bank', acc: 'xxxx xxxx 3344', ifsc: 'IDIB0000222' },
+      idProof: { type: 'Aadhar Card', number: 'xxxx-xxxx-1122' }
+    },
+    { 
+      id:'W-1007', name:'Rahul Dravid', skill:'Electrician', area:'Adyar', city:'Chennai', totalJobs:35, rating:4.9, status: 'offline', 
+      image: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&h=400&fit=crop',
+      bank: { name: 'Yes Bank', acc: 'xxxx xxxx 5566', ifsc: 'YESB0000333' },
+      idProof: { type: 'Driving License', number: 'TN07 202300045' }
+    },
+    { 
+      id:'W-1008', name:'Suresh Prabhu', skill:'Carpenter', area:'Guindy', city:'Chennai', totalJobs:19, rating:4.3, status: 'online', 
+      image: 'https://images.unsplash.com/photo-1531427186611-ecfd6d936c79?w=400&h=400&fit=crop',
+      bank: { name: 'Kotak Mahindra', acc: 'xxxx xxxx 9900', ifsc: 'KKBK0000444' },
+      idProof: { type: 'Voter ID', number: 'TN/01/010/112233' }
+    }
+  ]);
+  
+  let mockClients = loadFromLS(LS_KEYS.CLIENTS,[
+    { id:'c1', name:'Saravanan R.', area:'Velachery', email:'sr@example.com', phone:'+919876543210', address: 'No. 42, 2nd Main Road, Velachery, Chennai - 600042', memberSince: 'Jan 2024', totalBookings: 12, totalSpent: '₹14,500', status: 'Active' },
+    { id:'c2', name:'Priya Parameswaran', area:'Anna Nagar', email:'priya@example.com', phone:'+919123456789', address: '15/B, Blue Star Residency, Anna Nagar West, Chennai - 600101', memberSince: 'Mar 2024', totalBookings: 5, totalSpent: '₹6,200', status: 'Active' },
+    { id:'c3', name:'Mr. Venkat', area:'Anna Nagar', email:'venkat@demo.com', phone:'+918887776665', address: 'Plot 4, Anna Nagar East, Chennai', memberSince: 'May 2024', totalBookings: 8, totalSpent: '₹9,800', status: 'Active' },
+    { id:'c4', name:'Mrs. Kavita', area:'T Nagar', email:'kavita@test.com', phone:'+917776665554', address: 'Block A, T Nagar Residency, Chennai', memberSince: 'Jul 2024', totalBookings: 3, totalSpent: '₹3,400', status: 'Active' },
+    { id:'c5', name:'Dr. Rajesh', area:'Adyar', email:'rajesh.doc@provider.com', phone:'+916665554443', address: 'Clinical Wing, Adyar Main, Chennai', memberSince: 'Sep 2024', totalBookings: 21, totalSpent: '₹28,900', status: 'VIP' }
+  ]);
+  
+  let mockJobs = loadFromLS(LS_KEYS.JOBS,[
+    { id:'job-101', clientId:'c1', clientName:'Saravanan R.', service:'AC installation', assigned:['W-1001'], status:'assigned', startDate:'2025-12-06T10:00:00', paymentStatus: 'Paid', cost: '₹1,200', duration: '3 Hours', description: 'Standard split AC installation.', location: 'Velachery Site A' },
+    { id:'job-102', clientId:'c2', clientName:'Priya P.', service:'Wall Painting', assigned:['W-1004', 'W-1005'], status:'completed', startDate:'2025-12-10T09:00:00', paymentStatus: 'Paid', cost: '₹5,500', duration: '2 Days', description: 'Living room textured painting.', location: 'Anna Nagar Site B' },
+    { id:'job-103', clientId:'c3', clientName:'Mr. Venkat', service:'Pipe Leakage', assigned:['W-1006'], status:'assigned', startDate:'2025-12-23T11:00:00', paymentStatus: 'Pending', cost: '₹450', duration: '1 Hour', description: 'Kitchen sink pipe repair.', location: 'Anna Nagar Site D' },
+    { id:'job-104', clientId:'c5', clientName:'Dr. Rajesh', service:'Full Wiring', assigned:['W-1007', 'W-1002'], status:'requested', startDate:'2025-12-24T08:00:00', paymentStatus: 'Pending', cost: '₹8,200', duration: '3 Days', description: 'New clinic wiring layout.', location: 'Adyar Site E' },
+    { id:'job-105', clientId:'c1', clientName:'Saravanan R.', service:'Door Repair', assigned:['W-1008'], status:'completed', startDate:'2025-12-20T14:00:00', paymentStatus: 'Paid', cost: '₹800', duration: '2 Hours', description: 'Main door lock replacement.', location: 'Velachery Site A' },
+    { id:'job-106', clientId:'c4', clientName:'Mrs. Kavita', service:'Furniture Fix', assigned:['W-1001'], status:'cancelled', startDate:'2025-12-22T10:00:00', paymentStatus: 'Refunded', cost: '₹500', duration: '1 Hour', description: 'Broken table leg fix.', location: 'T Nagar Site F' }
+  ]);
+
+  let mockRequests = loadFromLS(LS_KEYS.REQUESTS, [
+    { id: 'req-001', workerName: 'Ravi Kumar', type: 'Leave Request', date: '2025-12-23', status: 'pending', desc: 'Family medical emergency' },
+    { id: 'req-002', workerName: 'Suresh Raina', type: 'Payment Query', date: '2025-12-22', status: 'pending', desc: 'Missing payment for job #882' },
+    { id: 'req-003', workerName: 'Asha Devi', type: 'Profile Update', date: '2025-12-23', status: 'pending', desc: 'Need to change primary area to Anna Nagar' }
+  ]);
+
+  function toast(msg,type='success'){
+    const el = document.createElement('div'); el.className = 'toast px-4 py-2 rounded shadow-lg '+ type; el.textContent = msg;
+    document.getElementById('toast-container').appendChild(el);
+    gsap.fromTo(el, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3 });
+    setTimeout(() => { gsap.to(el, { opacity: 0, onComplete: () => el.remove() }); }, 2800);
+  }
+
+  function applyTheme(t){
+    const theme = t==='dark'?'dark':'light';
+    document.body.setAttribute('data-theme',theme);
+    if(document.getElementById('theme-icon')) document.getElementById('theme-icon').textContent = theme==='dark'?'☀️':'🌙';
+    if(document.getElementById('settings-theme-chooser')) document.getElementById('settings-theme-chooser').value = theme;
+    saveToLS(LS_KEYS.THEME,theme);
+    if (chartLine) updateCharts(currentPeriod);
+  }
+  applyTheme(loadFromLS(LS_KEYS.THEME,'light'));
+
+  function setupSearch() {
+    const input = document.getElementById('global-search');
+    const results = document.getElementById('search-results');
+    input.addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase().trim();
+      if (!q) { results.classList.add('hidden'); return; }
+      const matchedWorkers = mockWorkers.filter(w => w.name.toLowerCase().includes(q) || w.skill.toLowerCase().includes(q));
+      const matchedClients = mockClients.filter(c => c.name.toLowerCase().includes(q));
+      let html = '';
+      matchedWorkers.slice(0, 4).forEach(w => {
+        html += `<div class="result-item bg-white" onclick="inspectWorker('${w.id}'); document.getElementById('search-results').classList.add('hidden');">
+          <span class="search-type-badge">Worker</span>
+          <div><div class="font-bold text-gray-800">${escapeHtml(w.name)}</div><div class="text-[10px] text-gray-500 font-bold">${escapeHtml(w.skill)} • ${escapeHtml(w.area)}</div></div>
+        </div>`;
+      });
+      matchedClients.slice(0, 4).forEach(c => {
+        html += `<div class="result-item bg-white" onclick="inspectClient('${c.id}'); document.getElementById('search-results').classList.add('hidden');">
+          <span class="search-type-badge" style="background:#facc15; color:#000">Client</span>
+          <div><div class="font-bold text-gray-800">${escapeHtml(c.name)}</div><div class="text-[10px] text-gray-500 font-bold">${escapeHtml(c.area)}</div></div>
+        </div>`;
+      });
+      results.innerHTML = html || '<div class="p-4 text-center text-gray-400 bg-white font-bold">No results found</div>';
+      results.classList.remove('hidden');
+      gsap.from(results.children, { opacity: 0, x: -10, stagger: 0.05, duration: 0.3 });
+    });
+    document.addEventListener('click', (e) => { if (!input.contains(e.target)) results.classList.add('hidden'); });
+  }
+
+  // NAVIGATION LOGIC
+  function navigate(view){
+    const views = ['dashboard','manpower','clients','jobs','settings','reports','leaderboard'];
+    views.forEach(v=>{ const el = document.getElementById('view-'+v); if(el) el.classList.add('hidden'); });
+    const show = document.getElementById('view-'+view); if(show) show.classList.remove('hidden');
+    gsap.fromTo(show, { y: 15, opacity: 0, scale: 0.98 }, { y: 0, opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.5)" });
+    document.querySelectorAll('.top-toggle-btn').forEach(btn => btn.classList.remove('top-toggle-btn-active'));
+    const activeBtn = document.getElementById('btn-nav-' + (view==='dashboard'?'dashboard':view));
+    if(activeBtn) activeBtn.classList.add('top-toggle-btn-active');
+  }
+
+  // Interactive Stats Navigation
+  function navigateWithFilter(view, filterValue) {
+    navigate(view);
+    if (view === 'manpower') {
+        const select = document.getElementById('filter-manpower-status');
+        select.value = filterValue;
+        renderManpower();
+    } else if (view === 'jobs') {
+        const select = document.getElementById('filter-job-status');
+        select.value = filterValue;
+        renderJobs();
+    }
+  }
+
+  function scrollToAnalytics() {
+      // First ensure we are on the dashboard view
+      navigate('dashboard');
+      // Small timeout to allow the view to become visible before scrolling
+      setTimeout(() => {
+          const target = document.getElementById('dashboard-analytics-container');
+          if (target) {
+              target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+      }, 150);
+  }
+
+  function renderAll(){
+    // Update stats
+    document.getElementById('stat-manpower').textContent = mockWorkers.length;
+    document.getElementById('stat-online-workers').textContent = mockWorkers.filter(w=>w.status==='online').length;
+    document.getElementById('stat-offline-workers').textContent = mockWorkers.filter(w=>w.status==='offline').length;
+    document.getElementById('stat-active-jobs').textContent = mockJobs.filter(j=>j.status==='assigned').length;
+    document.getElementById('stat-missed-jobs').textContent = mockJobs.filter(j=>j.status==='cancelled' || j.status==='missed').length;
+    document.getElementById('stat-manpower-completed-jobs').textContent = mockJobs.filter(j=>j.status==='completed').length;
+
+    const feed = document.getElementById('activity-feed');
+    const activities = [
+        { text: 'Worker Ravi Kumar completed Plumbing Job #402', time: '2 mins ago' },
+        { text: 'New manpower application from S. Vinoth (Electrician)', time: '15 mins ago' },
+        { text: 'Attendance marked for 42 workers in Velachery zone', time: '1 hour ago' },
+        { text: 'Earnings report generated for November 2025', time: '4 hours ago' }
+    ];
+    feed.innerHTML = activities.map(a => `<li class="flex justify-between items-center bg-gray-50 p-2 rounded-lg border border-transparent hover:border-yellow-200 transition"><span class="font-bold text-gray-900">• ${a.text}</span><span class="text-[10px] text-gray-600 uppercase font-bold">${a.time}</span></li>`).join('');
+    renderManpower(); renderClients(); renderJobs(); initAnalytics(); initReportToggles(); setupSearch(); renderRequestBox();
+  }
+
+  function renderManpower(){
+    const tbody = document.getElementById('workers-table-body'); tbody.innerHTML = '';
+    const statusFilter = document.getElementById('filter-manpower-status').value;
+    const skillFilter = document.getElementById('filter-manpower-skill').value;
+    const filtered = mockWorkers.filter(w => (!statusFilter || w.status === statusFilter) && (!skillFilter || w.skill === skillFilter));
+    filtered.forEach(w=>{
+      const tr = document.createElement('tr'); tr.className='border-t row-clickable'; tr.onclick = () => inspectWorker(w.id);
+      tr.innerHTML=`<td class="py-3 px-2 font-bold">${escapeHtml(w.name)}</td><td class="px-2 font-bold">${escapeHtml(w.skill)}</td><td class="px-2 font-bold">${escapeHtml(w.area)}</td><td class="px-2 font-bold"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${w.status==='online'?'bg-green-100 text-green-700':'bg-red-100 text-red-700'}">${w.status.toUpperCase()}</span></td><td class="px-2 text-center font-bold">${w.totalJobs}</td><td class="px-2 text-right font-bold text-yellow-600">${w.rating} ★</td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderClients(){
+    const tbody = document.getElementById('clients-services-body'); tbody.innerHTML = '';
+    mockClients.forEach(c => {
+        const tr = document.createElement('tr'); tr.className = 'border-t row-clickable'; tr.onclick = () => inspectClient(c.id);
+        tr.innerHTML = `<td class="py-3 px-2 font-bold">${escapeHtml(c.name)}</td><td class="px-2 font-bold">${escapeHtml(c.area)}</td><td class="px-2 text-gray-800 font-bold">${escapeHtml(c.email)}</td><td class="px-2 font-bold">${escapeHtml(c.phone)}</td>`;
+        tbody.appendChild(tr);
+    });
+  }
+
+  function renderJobs(){
+    const tbody = document.getElementById('jobs-table-body'); tbody.innerHTML = '';
+    const statusFilter = document.getElementById('filter-job-status').value;
+    const filtered = mockJobs.filter(j => !statusFilter || j.status.toLowerCase() === statusFilter.toLowerCase());
+    filtered.forEach(j => {
+        const tr = document.createElement('tr'); tr.className = 'border-t row-clickable'; tr.onclick = () => inspectJob(j.id);
+        tr.innerHTML = `<td class="py-3 px-2 font-mono font-bold">${escapeHtml(j.id)}</td><td class="px-2 font-bold">${escapeHtml(j.clientName)}</td><td class="px-2 font-bold">${escapeHtml(j.service)}</td><td class="px-2 font-bold">${escapeHtml(j.assigned.join(','))}</td><td class="px-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-600">${j.status.toUpperCase()}</span></td><td class="px-2 text-gray-800 font-bold">${new Date(j.startDate).toLocaleDateString()}</td>`;
+        tbody.appendChild(tr);
+    });
+  }
+
+  function inspectWorker(id){
+    const w = mockWorkers.find(x=>x.id===id); if(!w) return;
+    const bank = w.bank || { name: 'N/A', acc: 'N/A', ifsc: 'N/A' };
+    const proof = w.idProof || { type: 'N/A', number: 'N/A' };
+    showModal({ 
+      title: 'Manpower Profile', id: w.id, name: w.name, image: w.image, 
+      extra: `
+        <div class="mt-4 space-y-3 text-sm">
+          <div class="p-3 bg-gray-50 rounded-lg">
+             <div class="text-xs uppercase font-bold text-gray-400 mb-2">Basic Details</div>
+             <div class="flex justify-between border-b border-gray-100 pb-1"><span class="text-gray-900 font-bold">Skill</span><span class="font-bold">${escapeHtml(w.skill)}</span></div>
+             <div class="flex justify-between border-b border-gray-100 pb-1 mt-1"><span class="text-gray-900 font-bold">Location</span><span class="font-bold">${escapeHtml(w.area)}, ${escapeHtml(w.city)}</span></div>
+             <div class="flex justify-between border-b border-gray-100 pb-1 mt-1"><span class="text-gray-900 font-bold">Performance</span><span class="text-yellow-600 font-bold">${w.rating} ★ (${w.totalJobs} Jobs)</span></div>
+          </div>
+          <div class="p-3 bg-blue-50/50 rounded-lg">
+             <div class="text-xs uppercase font-bold text-blue-400 mb-2">Bank Details</div>
+             <div class="flex justify-between border-b border-blue-100 pb-1"><span class="text-gray-900 font-bold">Bank Name</span><span class="font-bold text-blue-700">${escapeHtml(bank.name)}</span></div>
+             <div class="flex justify-between border-b border-blue-100 pb-1 mt-1"><span class="text-gray-900 font-bold">Account No</span><span class="font-bold text-blue-700">${escapeHtml(bank.acc)}</span></div>
+             <div class="flex justify-between mt-1"><span class="text-gray-900 font-bold">IFSC Code</span><span class="font-bold text-blue-700">${escapeHtml(bank.ifsc)}</span></div>
+          </div>
+          <div class="p-3 bg-purple-50/50 rounded-lg">
+             <div class="text-xs uppercase font-bold text-purple-400 mb-2">Identity Details</div>
+             <div class="flex justify-between border-b border-purple-100 pb-1"><span class="text-gray-900 font-bold">ID Type</span><span class="font-bold text-purple-700">${escapeHtml(proof.type)}</span></div>
+             <div class="flex justify-between mt-1"><span class="text-gray-900 font-bold">ID Number</span><span class="font-bold text-purple-700">${escapeHtml(proof.number)}</span></div>
+          </div>
+        </div>` 
+    });
+  }
+
+  function inspectClient(id) {
+    const c = mockClients.find(x => x.id === id); if(!c) return;
+    showModal({ 
+      title: 'Client Information', id: c.id, name: c.name, icon: '👤', 
+      extra: `
+        <div class="mt-4 space-y-3 text-sm">
+          <div class="p-3 bg-gray-50 rounded-lg">
+             <div class="text-xs uppercase font-bold text-gray-400 mb-2">Contact Info</div>
+             <div class="flex justify-between border-b border-gray-100 pb-1"><span class="text-gray-900 font-bold">Email</span><span class="font-bold">${escapeHtml(c.email)}</span></div>
+             <div class="flex justify-between border-b border-gray-100 pb-1 mt-1"><span class="text-gray-900 font-bold">Phone</span><span class="font-bold">${escapeHtml(c.phone)}</span></div>
+             <div class="flex justify-between mt-1"><span class="text-gray-900 font-bold">Primary Area</span><span class="font-bold">${escapeHtml(c.area)}</span></div>
+          </div>
+          <div class="p-3 bg-green-50/50 rounded-lg">
+             <div class="text-xs uppercase font-bold text-green-600 mb-2">Account Activity</div>
+             <div class="flex justify-between border-b border-green-100 pb-1"><span class="text-gray-900 font-bold">Member Since</span><span class="font-bold">${c.memberSince || 'N/A'}</span></div>
+             <div class="flex justify-between border-b border-green-100 pb-1 mt-1"><span class="text-gray-900 font-bold">Total Bookings</span><span class="font-bold">${c.totalBookings || 0}</span></div>
+             <div class="flex justify-between mt-1"><span class="text-gray-900 font-bold">Total Spent</span><span class="font-bold text-green-700 font-mono">${c.totalSpent || '₹0'}</span></div>
+          </div>
+          <div class="p-3 bg-yellow-50/50 rounded-lg">
+             <div class="text-xs uppercase font-bold text-yellow-600 mb-2">Primary Address</div>
+             <div class="text-gray-700 font-medium leading-relaxed italic">${escapeHtml(c.address || 'Address not provided')}</div>
+          </div>
+        </div>` 
+    });
+  }
+
+  function inspectJob(id) {
+    const j = mockJobs.find(x => x.id === id); if(!j) return;
+    showModal({ 
+      title: 'Job Assignment Details', id: j.id, name: j.service, icon: '🛠️', 
+      extra: `
+        <div class="mt-4 space-y-3 text-sm">
+          <div class="p-3 bg-gray-50 rounded-lg">
+             <div class="text-xs uppercase font-bold text-gray-400 mb-2">Overview</div>
+             <div class="flex justify-between border-b border-gray-100 pb-1"><span class="text-gray-900 font-bold">Client</span><span class="font-bold">${escapeHtml(j.clientName)}</span></div>
+             <div class="flex justify-between border-b border-gray-100 pb-1 mt-1"><span class="text-gray-900 font-bold">Worker</span><span class="font-bold text-blue-600">${escapeHtml(j.assigned.join(', '))}</span></div>
+             <div class="flex justify-between mt-1"><span class="text-gray-900 font-bold">Status</span><span class="px-2 rounded-lg bg-blue-100 text-blue-800 font-bold text-[10px] uppercase">${j.status}</span></div>
+          </div>
+          <div class="p-3 bg-indigo-50/50 rounded-lg">
+             <div class="text-xs uppercase font-bold text-indigo-600 mb-2">Financials & Time</div>
+             <div class="flex justify-between border-b border-indigo-100 pb-1"><span class="text-gray-900 font-bold">Cost</span><span class="font-bold font-mono text-indigo-700">${j.cost || '₹0'}</span></div>
+             <div class="flex justify-between border-b border-indigo-100 pb-1 mt-1"><span class="text-gray-900 font-bold">Payment</span><span class="font-bold text-green-600">${j.paymentStatus || 'Pending'}</span></div>
+             <div class="flex justify-between mt-1"><span class="text-gray-900 font-bold">Duration</span><span class="font-bold">${j.duration || 'N/A'}</span></div>
+          </div>
+          <div class="p-3 bg-gray-50 rounded-lg border border-gray-200">
+             <div class="text-xs uppercase font-bold text-gray-400 mb-2">Site Location & Notes</div>
+             <div class="font-bold text-gray-800 mb-1">📍 ${escapeHtml(j.location || 'Site Location Unknown')}</div>
+             <div class="text-gray-600 italic mt-1 leading-relaxed">"${escapeHtml(j.description || 'No description provided')}"</div>
+          </div>
+        </div>` 
+    });
+  }
+
+  function showModal({title, id, name, image, icon, extra}) {
+    const container = document.getElementById('detail-modal-media-container');
+    document.getElementById('detail-modal-title').textContent = title;
+    document.getElementById('detail-modal-id').textContent = id;
+    document.getElementById('detail-modal-title-val').textContent = name;
+    document.getElementById('detail-modal-extra').innerHTML = extra;
+    if(image) { container.innerHTML = `<img id="detail-modal-image" src="${image}" alt="item image" class="w-full h-full object-cover rounded-lg shadow-md" />`; } 
+    else { container.innerHTML = `<div class="icon-placeholder font-bold text-4xl">${icon || '📄'}</div>`; }
+    document.getElementById('detail-modal-overlay').classList.add('open');
+    gsap.from(".detail-modal", { scale: 0.8, opacity: 0, duration: 0.4, ease: "back.out(1.7)" });
+  }
+
+  // Request Box
+  function renderRequestBox() {
+    const list = document.getElementById('requestbox-list');
+    const count = document.getElementById('request-count');
+    const pending = mockRequests.filter(r => r.status === 'pending');
+    count.textContent = pending.length;
+    if (pending.length === 0) { list.innerHTML = '<div class="text-center py-4 text-gray-400 font-bold">No pending requests</div>'; return; }
+    list.innerHTML = pending.map(r => `
+      <div class="request-item bg-gray-50 p-2 rounded-lg border border-transparent hover:border-yellow-200 cursor-pointer" onclick="viewRequest('${r.id}')">
+        <div class="flex justify-between items-start"><span class="font-bold text-gray-800">${escapeHtml(r.type)}</span><span class="text-[9px] uppercase font-bold text-gray-400">${r.date}</span></div>
+        <div class="text-[11px] text-gray-600 font-medium">${escapeHtml(r.workerName)}</div>
+        <div class="mt-1 text-[10px] text-gray-500 line-clamp-1">${escapeHtml(r.desc)}</div>
+        <div class="flex gap-2 mt-2">
+          <button onclick="handleRequest('${r.id}', 'approved', event)" class="px-2 py-1 bg-green-500 text-white rounded text-[9px] font-bold uppercase hover:bg-green-600">Approve</button>
+          <button onclick="handleRequest('${r.id}', 'rejected', event)" class="px-2 py-1 bg-red-500 text-white rounded text-[9px] font-bold uppercase hover:bg-red-600">Reject</button>
+        </div>
+      </div>`).join('');
+  }
+  function viewRequest(id) {
+    const r = mockRequests.find(x => x.id === id); if (!r) return;
+    showModal({ title: 'Request Details', id: r.id, name: r.type, icon: '📩', 
+      extra: `<div class="mt-4 space-y-2 text-sm"><div class="flex justify-between border-b pb-1"><span class="text-gray-900 font-bold">Requester</span><span class="font-bold">${escapeHtml(r.workerName)}</span></div><div class="flex justify-between border-b pb-1"><span class="text-gray-900 font-bold">Date</span><span class="font-bold">${r.date}</span></div><div class="mt-2"><div class="text-gray-400 font-bold uppercase text-[10px] mb-1">Description</div><div class="p-3 bg-gray-50 rounded border italic text-gray-700 font-medium">"${escapeHtml(r.desc)}"</div></div></div>` });
+  }
+  function handleRequest(id, status, event) {
+    event.stopPropagation();
+    const idx = mockRequests.findIndex(r => r.id === id);
+    if (idx !== -1) { mockRequests[idx].status = status; saveToLS(LS_KEYS.REQUESTS, mockRequests); toast(`Request ${status} successfully`, status === 'approved' ? 'success' : 'warn'); renderRequestBox(); }
+  }
+
+  // CSV Operations
+  function triggerImport(type) {
+    document.getElementById(`import-${type}-file`).click();
+  }
+
+  function handleImport(type, event) {
+    const file = event.target.files[0];
+    if (file) {
+      toast(`Importing ${type} from ${file.name}...`, 'info');
+      // Simulated processing
+      setTimeout(() => {
+        toast(`${type.charAt(0).toUpperCase() + type.slice(1)} imported successfully (Demo)`, 'success');
+        event.target.value = '';
+      }, 1500);
+    }
+  }
+
+  function exportCSV(type) {
+    toast(`Exporting ${type} data...`, 'info');
+    const data = type === 'workers' ? mockWorkers : mockClients;
+    if (!data || data.length === 0) return;
+    
+    // Prepare CSV header and rows
+    const keys = Object.keys(data[0]);
+    const header = keys.join(',');
+    const rows = data.map(item => {
+        return keys.map(key => {
+            let val = item[key];
+            if (typeof val === 'object') return '""'; // Skip complex objects for simple export
+            return `"${String(val).replace(/"/g, '""')}"`;
+        }).join(',');
+    });
+    
+    const csvContent = "data:text/csv;charset=utf-8," + header + "\n" + rows.join("\n");
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", `${type}_report_${new Date().toISOString().split('T')[0]}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
+  // Reports
+  function initReportToggles() {
+    document.querySelectorAll('#report-time-toggles button').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('#report-time-toggles button').forEach(b => b.classList.remove('time-toggle-btn-active'));
+        btn.classList.add('time-toggle-btn-active');
+        showReport(currentReportType, btn.getAttribute('data-time'));
+      };
+    });
+  }
+  function showReport(type, period = 'month') {
+      currentReportType = type;
+      document.getElementById('report-title').textContent = type; navigate('reports');
+      const ctxLine = document.getElementById('report-line-chart').getContext('2d');
+      const ctxBar = document.getElementById('report-bar-chart').getContext('2d');
+      const ctxPie = document.getElementById('report-pie-chart').getContext('2d');
+      if(reportLine) reportLine.destroy(); if(reportBar) reportBar.destroy(); if(reportPie) reportPie.destroy();
+      const multiplier = period === 'today' ? 0.5 : period === 'week' ? 0.8 : period === 'year' ? 2 : 1;
+      const baseData = type === 'Worker Performance' ? { line: [4.2, 4.3, 4.5, 4.4, 4.6], bar: [85, 90, 92, 88, 95], pie: [40, 30, 20, 10] } : { line: [12, 19, 15, 22, 30], bar: [45, 60, 55, 75, 90], pie: [35, 25, 25, 15] };
+      const data = { line: baseData.line.map(v => v * multiplier), bar: baseData.bar.map(v => v * multiplier), pie: baseData.pie };
+      reportLine = new Chart(ctxLine, { type: 'line', data: { labels: ['Oct','Nov','Dec','Jan','Feb'], datasets: [{ label: 'Efficiency', data: data.line, borderColor: '#facc15', tension: 0.4 }] }, options: { maintainAspectRatio: false }});
+      reportBar = new Chart(ctxBar, { type: 'bar', data: { labels: ['Oct','Nov','Dec','Jan','Feb'], datasets: [{ label: 'Performance', data: data.bar, backgroundColor: '#f97316' }] }, options: { maintainAspectRatio: false }});
+      reportPie = new Chart(ctxPie, { type: 'doughnut', data: { labels: ['Excellent','Good','Average','Needs Improvement'], datasets: [{ data: data.pie, backgroundColor: ['#facc15','#f97316','#3b82f6','#ef4444'] }] }, options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }});
+      gsap.from("#report-pie-chart", { scale: 0.2, opacity: 0, duration: 0.8, ease: "back.out(1.7)" });
+  }
+
+  function showLeaderboard(type) {
+      document.getElementById('leaderboard-title').textContent = type || "🏆 Leaderboard";
+      document.getElementById('lb-type-label').textContent = type || "Worker Performers";
+      navigate('leaderboard');
+      const sorted = [...mockWorkers].sort((a,b) => b.rating - a.rating);
+      document.getElementById('lb-body').innerHTML = sorted.map((w, i) => `<tr class="hover:bg-gray-50 transition cursor-pointer" onclick="inspectWorker('${w.id}')"><td class="p-3 font-bold text-gray-900">${i+1}</td><td class="p-3 font-bold text-gray-900">${escapeHtml(w.name)}</td><td class="p-3 font-bold text-gray-900">${escapeHtml(w.skill)}</td><td class="p-3 text-right"><div class="font-bold text-yellow-600">${w.rating} ★</div><div class="text-[10px] text-gray-900 font-bold uppercase">${w.totalJobs} Jobs</div></td></tr>`).join('');
+      gsap.fromTo(document.getElementById('lb-body').children, { opacity: 0, x: -20 }, { opacity: 1, x: 0, stagger: 0.05, duration: 0.4, clearProps: "all" });
+  }
+
+  // Analytics
+  const analyticsData = {
+      today: { labels: ['08:00', '10:00', '12:00', '14:00', '16:00'], line: [2, 5, 8, 4, 10], bar: [3, 4, 7, 5, 8], pie: [35, 20, 30, 15] },
+      week: { labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], line: [15, 22, 18, 28, 35], bar: [12, 20, 16, 25, 30], pie: [25, 30, 20, 25] },
+      month: { labels: ['W1', 'W2', 'W3', 'W4'], line: [80, 110, 95, 130], bar: [75, 105, 90, 120], pie: [20, 35, 25, 20] },
+      year: { labels: ['Q1', 'Q2', 'Q3', 'Q4'], line: [320, 410, 380, 490], bar: [310, 400, 370, 480], pie: [30, 25, 20, 25] }
+  };
+  function initAnalytics(){
+    const ctxLine = document.getElementById('chart-services-line').getContext('2d');
+    const ctxBar = document.getElementById('chart-services-bar').getContext('2d');
+    const ctxPie = document.getElementById('chart-services-pie').getContext('2d');
+    const commonOptions = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, animation: { duration: 1000 } };
+    chartLine = new Chart(ctxLine, { type: 'line', data: { labels: [], datasets: [{ label: 'Bookings', data: [], borderColor: '#facc15', backgroundColor: 'rgba(250,204,21,0.1)', fill: true, tension: 0.4 }] }, options: commonOptions });
+    chartBar = new Chart(ctxBar, { type: 'bar', data: { labels: [], datasets: [{ label: 'Jobs', data: [], backgroundColor: '#f97316', borderRadius: 5 }] }, options: commonOptions });
+    chartPie = new Chart(ctxPie, { type: 'doughnut', data: { labels: ['Plumbing','Electric','AC','Carpentry'], datasets: [{ data: [], backgroundColor: ['#facc15','#f97316','#3b82f6','#10b981'], borderJoinStyle: 'round' }] }, options: { ...commonOptions, plugins: { legend: { display: true, position: 'bottom' } } } });
+    updateCharts('today');
+    document.querySelectorAll('#analytics-time-toggles button').forEach(btn => {
+        btn.onclick = () => {
+            document.querySelectorAll('#analytics-time-toggles button').forEach(b => b.classList.remove('time-toggle-btn-active'));
+            btn.classList.add('time-toggle-btn-active');
+            updateCharts(btn.getAttribute('data-time'));
+        };
+    });
+  }
+  function updateCharts(period) {
+    const data = analyticsData[period]; if (!data) return;
+    if (chartLine) { chartLine.data.labels = data.labels; chartLine.data.datasets[0].data = data.line; chartLine.update(); }
+    if (chartBar) { chartBar.data.labels = data.labels; chartBar.data.datasets[0].data = data.bar; chartBar.update(); }
+    if (chartPie) { chartPie.data.datasets[0].data = data.pie; chartPie.update(); }
+  }
+
+  // AUTH
+  let lastOtp = null;
+  let loggedInAdmin = null;
+  const handleLogin = () => {
+    const id = document.getElementById('login-adminId').value.trim();
+    const pw = document.getElementById('login-password').value;
+    const acc = adminAccounts.find(a => a.adminId === id);
+    if(acc && acc.password === pw){
+        loggedInAdmin = acc; lastOtp = String(Math.floor(1000 + Math.random()*9000));
+        document.getElementById('otp-panel').classList.remove('hidden');
+        toast('OTP Sent (demo): ' + lastOtp, 'info'); gsap.from("#otp-panel", { y: 20, opacity: 0, duration: 0.4 });
+    } else { toast('Invalid credentials (Try: admin / Admin@1234)','warn'); }
+  };
+  const handleVerify = () => {
+      if(document.getElementById('otp-input').value.trim() === lastOtp) {
+          document.getElementById('auth-screen').classList.add('hidden');
+          document.getElementById('app').classList.remove('hidden');
+          gsap.to("#app", { opacity: 1, duration: 0.6 });
+          renderAll();
+          if(loggedInAdmin) document.getElementById('admin-id-display').textContent = 'ID: ' + loggedInAdmin.adminId;
+      } else { toast('Invalid OTP', 'warn'); }
+  };
+  document.getElementById('login-btn').onclick = handleLogin;
+  document.getElementById('otp-verify').onclick = handleVerify;
+
+  // INITIALIZATION & UI
+  setupSearch();
+  setupDropdown('btn-reports-toggle', 'nav-reports-list', 'icon-reports-toggle');
+  setupDropdown('btn-leaderboard-toggle', 'nav-leaderboard-list', 'icon-leaderboard-toggle');
+
+  const requestboxBtn = document.getElementById('requestbox-toggle');
+  const requestboxCont = document.getElementById('requestbox-list-container');
+  requestboxBtn.onclick = (e) => {
+    e.stopPropagation(); const isHidden = requestboxCont.classList.contains('hidden');
+    requestboxCont.classList.toggle('hidden', !isHidden);
+    document.getElementById('requestbox-chevron').textContent = isHidden ? '▲' : '▼';
+  };
+
+  document.getElementById('login-theme-toggle').onclick = () => applyTheme(document.body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  document.getElementById('theme-toggle').onclick = () => applyTheme(document.body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  document.getElementById('settings-theme-chooser').onchange = (e) => applyTheme(e.target.value);
+
+  document.querySelectorAll('.flip-container').forEach(c => {
+    c.onclick = (e) => { if (e.target.tagName !== 'CANVAS') { c.classList.toggle('flipped'); gsap.fromTo(c, { scale: 1 }, { scale: 1.02, duration: 0.15, yoyo: true, repeat: 1 }); } };
+  });
+
+  document.getElementById('detail-modal-close').onclick = document.getElementById('detail-modal-action-close').onclick = () => document.getElementById('detail-modal-overlay').classList.remove('open');
+  function escapeHtml(s){ return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+  function setupDropdown(btnId, listId, iconId) {
+      const btn = document.getElementById(btnId); const list = document.getElementById(listId); const icon = document.getElementById(iconId); if(!btn) return;
+      btn.onclick = () => { const isHidden = list.classList.contains('hidden'); list.classList.toggle('hidden', !isHidden); list.classList.toggle('flex', isHidden); icon.textContent = isHidden ? '▲' : '▼'; };
+  }
+
+  // Mock initial render if already logged in (for demo convenience)
+  window.onload = () => { /* Logic is handled by login usually */ };
+</script>
+</body>
+</html>
